@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart City Waste Management</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <style>
+        body { font-family: sans-serif; margin: 0; display: flex; height: 100vh; flex-direction: column; }
+        header { background: #2c3e50; color: white; padding: 15px; text-align: center; }
+        .main { display: flex; flex: 1; }
+        
+        /* القائمة اليسرى */
+        #sidebar { width: 300px; padding: 20px; background: #f4f4f4; border-right: 2px solid #ddd; overflow-y: auto; }
+        .bin-item { display: flex; align-items: center; background: white; padding: 10px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .bin-item img { width: 30px; margin: 0 10px; }
+        .bin-item input { transform: scale(1.5); margin-right: 10px; cursor: pointer; }
+        
+        /* الخريطة اليمنى */
+        #map { flex: 1; background: #e0e0e0; }
+        
+        .btn-route { width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .btn-route:hover { background: #219150; }
+        
+        /* إخفاء لوحة التعليمات النصية المزعجة في الخريطة */
+        .leaflet-routing-container { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    
+    <h1> <img src="m3.png" width="40px" height="40px">   Smart City: Waste Collection Route</h1>
+</header>
+
+<div class="main">
+    <div id="sidebar">
+        <h3>Full Containers</h3>
+        <div id="bin-list">
+            </div>
+        <button class="btn-route" onclick="drawRoute()">Draw Route</button>
+    </div>
+
+    <div id="map"></div>
+</div>
+
+<script>
+    // 1. إعداد الخريطة (المركز: مدينة افتراضية)
+    var map = L.map('map').setView([24.7136, 46.6753], 13); // إحداثيات الرياض كمثال
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // 2. بيانات الحاويات (7 مواقع)
+    const bins = [
+        { id: 1, pos: [24.718, 46.670], name: "Bin 1" },
+        { id: 2, pos: [24.725, 46.685], name: "Bin 2" },
+        { id: 3, pos: [24.705, 46.690], name: "Bin 3" },
+        { id: 4, pos: [24.700, 46.660], name: "Bin 4" },
+        { id: 5, pos: [24.735, 46.665], name: "Bin 5" },
+        { id: 6, pos: [24.710, 46.710], name: "Bin 6" },
+        { id: 7, pos: [24.690, 46.680], name: "Bin 7" }
+    ];
+
+    const binMarkers = {};
+    const binList = document.getElementById('bin-list');
+    let routingControl = null;
+
+    // أيقونة الحاوية
+    const trashIcon = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/3299/3299935.png', // أيقونة حاوية حقيقية
+        iconSize: [35, 35]
+    });
+
+    // 3. إنشاء الحاويات في القائمة وعلى الخريطة
+    bins.forEach(bin => {
+        // إضافة الماركر للخريطة
+        const marker = L.marker(bin.pos, {icon: trashIcon}).addTo(map).bindPopup(bin.name);
+        binMarkers[bin.id] = marker;
+
+        // إضافة الزر في القائمة اليسرى
+        binList.innerHTML += `
+            <div class="bin-item">
+                <input type="checkbox" id="check${bin.id}">
+                <img src="https://cdn-icons-png.flaticon.com/512/3299/3299935.png">
+                <label>Container #${bin.id}</label>
+            </div>
+        `;
+    });
+
+    // 4. وظيفة رسم المسار (الأحمر المتقطع عبر الشوارع)
+    function drawRoute() {
+        if (routingControl) {
+            map.removeControl(routingControl);
+        }
+
+        let selectedWaypoints = [];
+
+        bins.forEach(bin => {
+            if (document.getElementById('check' + bin.id).checked) {
+                selectedWaypoints.push(L.latLng(bin.pos[0], bin.pos[1]));
+            }
+        });
+
+        if (selectedWaypoints.length < 2) {
+            alert("Please select at least 2 full containers!");
+            return;
+        }
+
+        routingControl = L.Routing.control({
+            waypoints: selectedWaypoints,
+            lineOptions: {
+                styles: [{ color: 'red', opacity: 0.8, weight: 6, dashArray: '10, 10' }]
+            },
+            createMarker: function() { return null; }, // لا نريد ماركرات إضافية فوق الحاويات
+            addWaypoints: false,
+            draggableWaypoints: false
+        }).addTo(map);
+    }
+</script>
+
+</body>
+</html>

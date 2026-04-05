@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Garage Settings</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="pngwing.com (1).png" class="logo-img" alt="Logo">
+            <span class="main-title">SMART GARAGE</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Your Control Panel</h2>
+        <div class="product-grid">
+            <div class="card">
+                <div style="font-size: 40px;">➕</div>
+                <h3>Add New Plate</h3>
+                <p>Register a new license plate for automatic entry.</p>
+                <input type="text" placeholder="Enter Plate Number">
+                <button class="btn btn-blue" onclick="alert('Plate added successfully!')">Save Plate</button>
+            </div>
+            <div class="card">
+                <div style="font-size: 40px;">🔄</div>
+                <h3>Update Existing Plate</h3>
+                <p>Change the plate number currently linked to your account.</p>
+                <input type="text" placeholder="Old Plate Number">
+                <input type="text" placeholder="New Plate Number">
+                <button class="btn btn-outline" onclick="alert('Plate updated!')">Update</button>
+            </div>
+        </div>
+        <a href="index.html" style="color: white; opacity: 0.5;">Back to Home</a>
+    </div>
+</body>
+</html>
